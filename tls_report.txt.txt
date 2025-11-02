@@ -1,0 +1,67 @@
+1) Which packets are the three-way handshake
+From filtered output the relevant packets (for one connection) are:
+Client → Server: SYN
+Time: ~166.742275
+Source (client): 192.168.100.3:47933 → Destination (server): 157.240.9.35:443
+Flags: [SYN] (no ACK)
+Info: Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM TSval=3584843315
+Server → Client: SYN/ACK
+Time: ~166.782950
+Source: 157.240.9.35:443 → Destination: 192.168.100.3:47933
+Flags: [SYN, ACK]
+Info: Seq=0 Ack=1 Win=65535 Len=0 MSS=1392 SACK_PERM TSval=506918031
+Client → Server: ACK (the third handshake packet)
+Time: ~166.783263
+Source: 192.168.100.3:47933 → Destination: 157.240.9.35:443
+Flags: [ACK] (no SYN)
+Info: Seq=1 Ack=1 Win=64256 Len=0 TSval=3584843357 TSecr=506918031
+Interpretation: these three packets are a complete TCP handshake for the flow using client port 47933. After the ACK (third packet) the TCP connection is established and the TLS handshake begins (ClientHello → ServerHello → Certificate, etc.).
+
+2) Round-trip time (RTT) estimate
+SYN sent at ~166.742275
+SYN/ACK received at ~166.782950
+So RTT ≈ 166.78295 − 166.742275 ≈ 0.0407 s ≈ 40.7 ms
+That’s the network round-trip between your host and that Facebook endpoint for this connection.
+
+
+1. What protects against Man-in-the-Middle (MITM) attacks in TLS?
+
+TLS (Transport Layer Security) protects against Man-in-the-Middle (MITM) attacks through a combination of encryption, authentication, and integrity verification mechanisms:
+Public Key Cryptography & Certificates:
+During the TLS handshake, the server presents a digital certificate issued by a trusted Certificate Authority (CA).
+The browser verifies that the certificate is valid, not expired, and signed by a trusted CA.
+This confirms that the user is truly communicating with the legitimate server (e.g., facebook.com) and not an imposter.
+➤ This step prevents attackers from impersonating the server.
+
+Key Exchange & Encryption:
+TLS uses asymmetric cryptography (RSA or Diffie-Hellman) during the handshake to securely exchange a session key, even if an attacker is monitoring the network.
+The session key is then used for fast symmetric encryption (AES).
+➤ This ensures the attacker cannot read or alter the communication.
+
+Message Authentication Codes (MAC) & Integrity Checks:
+Each message includes a cryptographic integrity check (HMAC) to detect any changes in transit.
+➤ This prevents attackers from modifying data without detection.
+
+Perfect Forward Secrecy (PFS):
+Modern TLS uses temporary session keys that change for each session.
+➤ Even if a private key is later compromised, past communications cannot be decrypted.
+In summary:
+TLS prevents MITM attacks by verifying the server’s identity, encrypting all data, and ensuring data integrity through cryptographic checks.
+
+2. How TLS secures online communications when using HTTPS
+When you visit a website over HTTPS (HTTP Secure), the TLS protocol runs underneath HTTP to provide three layers of protection:
+Encryption
+All data sent between your browser and the web server (e.g., passwords, messages, credit card info) is encrypted using symmetric algorithms like AES.
+This means even if someone intercepts the traffic, they see only unreadable ciphertext.
+Authentication
+The web server’s identity is verified using its digital certificate, issued by a trusted CA.
+This ensures users connect to the legitimate website, not a fake or malicious one.
+Data Integrity
+Every message includes a cryptographic hash (HMAC) to ensure it wasn’t altered in transit.
+If any bit of data is changed, TLS detects it and terminates the connection.
+Together, these ensure that:
+No one can spy on your data (confidentiality).
+No one can impersonate the website (authentication).
+No one can tamper with your communication (integrity).
+
+
